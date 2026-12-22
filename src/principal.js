@@ -33,7 +33,7 @@ ipcMain.handle('escolher', (e, id) => { if (daJanela(e) && typeof id === 'string
 const SOM = path.join(__dirname, '..', 'som', 'som.exe').replace('app.asar', 'app.asar.unpacked');
 const noAr = new Map(), sons = new Map();
 function desligarSom(id) { const p = sons.get(id); sons.delete(id); p?.stdin.destroy(); p?.kill(); }
-ipcMain.on('desligar-som', e => desligarSom(e.sender.id));
+ipcMain.on('desligar-som', e => daJanela(e) && desligarSom(e.sender.id));
 ipcMain.on('ligar-som', e => {
   if (!daJanela(e)) return;
   const dona = e.sender, id = dona.id, [, tipo, hwnd] = /^(screen|window):(\d+):/.exec(noAr.get(id)) ?? [];
@@ -56,7 +56,7 @@ ipcMain.on('ligar-som', e => {
 // Vídeo: o video.exe captura na placa e manda texturas; aqui elas só são repassadas para a página.
 const VIDEO = SOM.replace(/som\.exe$/, 'video.exe'), videos = new Map();
 function desligarVideo(id) { const p = videos.get(id); videos.delete(id); p?.stdin.destroy(); p?.kill(); }
-ipcMain.on('desligar-video', e => desligarVideo(e.sender.id));
+ipcMain.on('desligar-video', e => daJanela(e) && desligarVideo(e.sender.id));
 // Responde true quando chega o primeiro quadro. Com false, a página usa a captura do Chrome.
 ipcMain.handle('ligar-video', async e => {
   if (!daJanela(e)) return false;
@@ -146,6 +146,7 @@ app.whenReady().then(() => {
   });
   const liberadas = new Set(['display-capture', 'fullscreen', 'clipboard-sanitized-write']);
   session.defaultSession.setPermissionRequestHandler((_, tipo, ok) => ok(liberadas.has(tipo)));
+  session.defaultSession.setPermissionCheckHandler((_, tipo) => liberadas.has(tipo));
   criarJanela();
 });
 app.on('window-all-closed', () => app.quit());

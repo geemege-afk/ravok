@@ -59,7 +59,7 @@ p = abrir(['-e', "require('fs').writeFileSync(%s,'x')" % json.dumps(marca).repla
 print('ok  nao roda codigo de fora' if not os.path.exists(marca) else 'FALHOU: rodou codigo de fora')
 asar = os.path.join(os.path.dirname(EXE), 'resources', 'app.asar'); original = open(asar, 'rb').read()
 try:
-    a, b = b'"version": "0.1.2"', b'"version": "0.1.3"'
+    a, b = b'"version": "0.1.', b'"version": "9.1.'
     if a not in original: a, b = b'require(\'electron\')', b'require("electron")'
     assert a in original
     open(asar, 'wb').write(original.replace(a, b, 1))

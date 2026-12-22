@@ -18,8 +18,10 @@ rodar(async (primeira, sala) => {
   assert.notEqual(await js(bia, amostra), antes); ok('imagem se move');
   await espera(2500); await foto(bia, '3-assistindo'); await foto(ana, '4-compartilhando');
   const previa = `(()=>{const k=new OffscreenCanvas(64,36),g=k.getContext('2d');g.drawImage($('previa'),0,0,64,36);const d=[...g.getImageData(0,0,64,36).data];return {vista:!$('minha').hidden,cheia:d.some((v,i)=>i%4<3&&v>90),soma:d.join()}})()`;
+  // Oculta, a janela quase não é redesenhada e a prévia parece parada. Aparece no segundo monitor só nesta etapa.
+  { const m = require('./comum').segundoMonitor().bounds; ana.setBounds({ x: m.x + 100, y: m.y + 100, width: 1180, height: 760 }); ana.showInactive(); await espera(800); }
   const p1 = await js(ana, previa); await espera(400); const p2 = await js(ana, previa);
-  assert.ok(p1.vista && p1.cheia && p1.soma !== p2.soma, 'prévia parada ou vazia'); ok('quem compartilha vê a própria tela ao vivo');
+  assert.ok(p1.vista && p1.cheia && p1.soma !== p2.soma, 'prévia parada ou vazia'); ok('quem compartilha vê a própria tela ao vivo'); ana.hide();
   await js(ana, `$('ver-minha').click()`); assert.ok(await js(ana, `$('minha').hidden && $('aviso').textContent.includes('no ar')`)); await js(ana, `$('ver-minha').click()`); ok('esconde e mostra a própria tela');
   if (fotos) { await js(bia, `$('compartilhar').click()`); await ate(bia, `$('seletor').open`, 'seletor', 20000); await js(bia, `document.querySelectorAll('#fontes button').forEach(b=>{if(!b.dataset.nome.startsWith('FONTE'))b.remove()})`); await foto(bia, '5-seletor'); await js(bia, `$('cancelar').click()`);
     await compartilhar(bia, 'FONTE-B'); await espera(1500); await foto(bia, '6-assistindo-e-compartilhando'); await js(bia, `$('parar').click()`); }

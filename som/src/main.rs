@@ -13,6 +13,7 @@ use wasapi::{AudioClient, DeviceEnumerator, Direction, SampleType, StreamMode, W
 use windows::Win32::Foundation::{CloseHandle, HWND};
 use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::System::Threading::{ABOVE_NORMAL_PRIORITY_CLASS, HIGH_PRIORITY_CLASS, OpenProcess, PROCESS_SET_INFORMATION, SetPriorityClass};
+use windows::Win32::System::Threading::{PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION, PROCESS_POWER_THROTTLING_STATE, ProcessPowerThrottling, SetProcessInformation};
 use windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId;
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
@@ -132,6 +133,18 @@ fn dar_prioridade(pid: u32) -> Res<()> {
     Ok(())
 }
 
+/// O Windows 11 deixa impreciso o relógio de programas cobertos por outros, como o app atrás de um jogo.
+/// Aí o som da página sai uns 30% mais devagar e corta sem parar. Isto pede o relógio preciso sempre.
+fn relogio_preciso(pid: u32) {
+    let estado = PROCESS_POWER_THROTTLING_STATE { Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION, ControlMask: PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION, StateMask: 0 };
+    unsafe {
+        if let Ok(p) = OpenProcess(PROCESS_SET_INFORMATION, false, pid) {
+            let _ = SetProcessInformation(p, ProcessPowerThrottling, &estado as *const _ as *const _, size_of_val(&estado) as u32);
+            let _ = CloseHandle(p);
+        }
+    }
+}
+
 fn main() -> Res<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let ajuste: Option<fn(u32) -> Res<()>> = match args.first().map(String::as_str) { Some("prioridade") => Some(dar_prioridade), _ => None };
@@ -155,12 +168,16 @@ fn main() -> Res<()> {
     // Sai junto com o app, mesmo se ele travar.
     std::thread::spawn(|| { let _ = std::io::stdin().read_to_end(&mut vec![]); std::process::exit(0) });
 
+    relogio_preciso(std::process::id());
+
     let fontes: Arc<Mutex<HashMap<u32, Arc<Fonte>>>> = Default::default();
     let vigia = fontes.clone();
     std::thread::spawn(move || {
         let _ = initialize_mta();
         loop {
             if let Ok(lista) = processos() {
+                // Repete porque o app pode abrir processos novos.
+                for (&pid, p) in &lista { if pid == app || p.pai == app { relogio_preciso(pid); } }
                 let candidatos = match janela { Some(pid) => HashSet::from([pid]), None => com_som().unwrap_or_default() };
                 let certos = escolher(&lista, &candidatos, app);
                 let mut mapa = vigia.lock().unwrap();

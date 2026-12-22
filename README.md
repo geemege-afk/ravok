@@ -8,7 +8,7 @@ App para Windows que compartilha a tela em até 1080p60, com som, direto entre o
 
 1. Cada pessoa baixa e abre o [Instalar-Ravok.exe](https://github.com/geemege-afk/ravok/releases/latest/download/Instalar-Ravok.exe). O instalador não tem assinatura paga, então o Windows pode mostrar um aviso: clique em "Mais informações" e em "Executar assim mesmo".
 2. Uma pessoa clica em "Criar código" e manda o código para as outras. Quem tem o código entra na sala e pode assistir. Só valem códigos criados pelo botão.
-3. Todos precisam da mesma versão: a 0.1.2 não encontra quem ficou na 0.1.1.
+3. Todos precisam da mesma versão: da 0.1.2 em diante, o app não encontra quem ficou na 0.1.1.
 4. Quem quer mostrar clica em "Compartilhar tela". Quem quer ver clica no nome da pessoa.
 
 O vídeo sai uma vez para cada pessoa que assiste, com no mínimo 6 Mbps de upload por pessoa e até 12.
@@ -34,6 +34,7 @@ Precisa de um segundo monitor. As janelas de teste só aparecem nele.
     npm run test:app        app completo
     npm run test:internet   sala pela internet
     npm run test:entrada    código do grupo na tela de entrada
+    npm run test:ataque     pessoa mal-intencionada dentro da sala
     python testes/pacote.py programa montado, sem mostrar janelas
     npm run test:som        toca dois tons baixos e captura o monitor principal
     electron testes/carga.js   jogo falso pesado em tela cheia no monitor principal

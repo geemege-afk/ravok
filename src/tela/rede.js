@@ -78,10 +78,11 @@ class Rede extends EventTarget {
   }
 
   async recado(de, d) {
-    if (d?.tipo === 'assistir') return this.enviarPara(de, d.sessao);
-    if (d?.tipo === 'parar') return this.enviando.get(de)?.sessao === d.sessao && this.fecharEnvio(de);
+    if (!recadoValido(d)) return;
+    if (d.tipo === 'assistir') return this.enviarPara(de, d.sessao);
+    if (d.tipo === 'parar') return this.enviando.get(de)?.sessao === d.sessao && this.fecharEnvio(de);
     // A sessão descarta recados atrasados de uma conexão que já foi trocada.
-    const c = [this.enviando.get(de), this.recebendo?.de === de ? this.recebendo : null].find(x => x?.sessao === d?.sessao);
+    const c = [this.enviando.get(de), this.recebendo?.de === de ? this.recebendo : null].find(x => x?.sessao === d.sessao);
     if (!c) return;
     if (d.tipo === 'oferta' && c === this.recebendo) {
       await c.pc.setRemoteDescription({ type: 'offer', sdp: d.sdp });
@@ -96,7 +97,7 @@ class Rede extends EventTarget {
     }
     if (d.tipo === 'rota') {
       if (c.pc.remoteDescription) await c.pc.addIceCandidate(d.rota);
-      else c.rotas.push(d.rota);
+      else if (c.rotas.length < 100) c.rotas.push(d.rota);
     }
   }
   async soltarRotas(c) { for (const r of c.rotas.splice(0)) await c.pc.addIceCandidate(r); }
@@ -237,6 +238,15 @@ function comecarRapido(sdp) {
 // O padrão do Chrome para som é mono e voltado para voz.
 function somEstereo(sdp) {
   return sdp.replace(/^a=fmtp:(\d+) (.*useinbandfec.*)$/gm, 'a=fmtp:$1 $2;stereo=1;sprop-stereo=1;maxaveragebitrate=192000');
+}
+
+// O recado vem de outra pessoa: só passa o que tem o formato e o tamanho esperados.
+function recadoValido(d) {
+  const texto = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
+  if (!d || typeof d !== 'object' || !texto(d.sessao, 64)) return false;
+  if (d.tipo === 'assistir' || d.tipo === 'parar') return true;
+  if (d.tipo === 'oferta' || d.tipo === 'resposta') return texto(d.sdp, 100_000);
+  return d.tipo === 'rota' && !!d.rota && typeof d.rota === 'object' && typeof d.rota.candidate === 'string' && d.rota.candidate.length <= 1000;
 }
 
 // Pacote de som perdido é pedido de novo, como já acontece com o vídeo. Junto com o RED, que repete
