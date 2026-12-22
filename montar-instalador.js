@@ -12,5 +12,8 @@ const saida = path.join(__dirname, 'instalador');
 fs.rmSync(saida, { recursive: true, force: true });
 fs.mkdirSync(saida);
 fs.copyFileSync(path.join(curta, 'instalador', nome), path.join(saida, nome));
+// O app lê este arquivo no GitHub para saber que saiu versão nova. Ele vai junto com o instalador em cada publicação.
+const exe = fs.readFileSync(path.join(saida, nome));
+fs.writeFileSync(path.join(saida, 'versao.json'), JSON.stringify({ versao: require('./package.json').version, sha256: require('node:crypto').createHash('sha256').update(exe).digest('hex'), tamanho: exe.length }));
 fs.cpSync(path.join(curta, 'instalador/win-unpacked'), path.join(saida, 'conferencia'), { recursive: true });
 fs.rmSync(curta, { recursive: true, force: true });

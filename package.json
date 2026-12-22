@@ -1,8 +1,9 @@
 {
   "name": "ravok",
   "productName": "Ravok",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
+  "atualizacoes": "https://github.com/geemege-afk/ravok",
   "description": "Compartilhamento de tela direto entre amigos",
   "main": "src/principal.js",
   "scripts": {
@@ -12,8 +13,9 @@
     "sala": "esbuild internet/sala.js --bundle --format=iife --target=chrome140 --minify --outfile=src/tela/sala-internet.js",
     "nativo": "node som/montar.js",
     "instalador": "npm run sala && npm run nativo && node montar-instalador.js",
-    "test": "node --test testes/sinal.test.js testes/fila-som.test.js testes/codigo.test.js testes/filtro.test.js",
+    "test": "node --test testes/sinal.test.js testes/fila-som.test.js testes/codigo.test.js testes/filtro.test.js testes/atualizar.test.js",
     "test:entrada": "electron testes/entrada.js",
+    "test:atualizar": "electron testes/atualizar-tela.js",
     "test:ataque": "electron testes/ataque.js",
     "test:app": "electron testes/ponta-a-ponta.js",
     "test:internet": "electron testes/internet.js",

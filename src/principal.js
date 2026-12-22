@@ -1,6 +1,8 @@
-const { app, BrowserWindow, desktopCapturer, ipcMain, screen, session, sharedTexture } = require('electron');
+const { app, BrowserWindow, desktopCapturer, ipcMain, net, screen, session, sharedTexture } = require('electron');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
+const { criarAtualizador } = require('./atualizar');
+const { version, atualizacoes } = require('../package.json');
 
 // --perfil=2 abre uma segunda cópia com dados separados, útil para testar no mesmo PC.
 const perfil = /^[\w-]{1,20}$/.exec(app.commandLine.getSwitchValue('perfil'))?.[0];
@@ -117,6 +119,15 @@ ipcMain.handle('ligar-video', async e => {
   });
 });
 
+// Versão nova: o endereço fica no package.json, dentro do pacote protegido. Fora do pacote só procura nos testes.
+const base = app.isPackaged ? atualizacoes : process.env.TDG_ATUALIZACOES;
+const atualizador = base && criarAtualizador({
+  base, versao: version, pasta: path.join(app.getPath('userData'), 'atualizacao'), buscar: (u, o) => net.fetch(u, o),
+  avisar: e => { for (const j of BrowserWindow.getAllWindows()) j.webContents.send('atualizacao', e); },
+});
+ipcMain.handle('versao-nova', e => daJanela(e) && atualizador ? atualizador.estado() : null);
+ipcMain.on('atualizar', async e => { if (daJanela(e) && await atualizador?.atualizar()) app.quit(); });
+
 function criarJanela() {
   const janela = new BrowserWindow({
     width: 1180, height: 760, minWidth: 860, minHeight: 560, backgroundColor: '#363841', icon: path.join(__dirname, 'ravok.ico'), autoHideMenuBar: true, show: app.isPackaged || !process.env.TDG_OCULTO,
@@ -148,6 +159,8 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_, tipo, ok) => ok(liberadas.has(tipo)));
   session.defaultSession.setPermissionCheckHandler((_, tipo) => liberadas.has(tipo));
   criarJanela();
+  atualizador?.limpar().then(atualizador.procurar);
+  if (atualizador) setInterval(atualizador.procurar, 60 * 60 * 1000);
 });
 app.on('window-all-closed', () => app.quit());
 

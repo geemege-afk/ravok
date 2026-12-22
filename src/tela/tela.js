@@ -53,8 +53,32 @@ function cores() {
   return mapa;
 }
 
+// Versão nova. O aviso só aparece dentro da janela do app, e nada é baixado antes do clique.
+let novidade = null, adiada = '';
+function desenharNovidade() {
+  const n = novidade;
+  $('novidade').hidden = !n || n.fase !== 'baixando' && n.fase !== 'abrindo' && adiada === n.versao;
+  if (!n) return;
+  const parado = n.fase === 'disponivel' || n.fase === 'erro';
+  $('atualizar').hidden = $('depois').hidden = !parado;
+  $('atualizar').textContent = n.fase === 'erro' ? 'Tentar de novo' : 'Atualizar e reabrir';
+  const texto = {
+    disponivel: `Saiu a versão ${n.versao}.` + (rede?.midia ? ' Se atualizar agora, sua transmissão para.' : ''),
+    baixando: `Baixando a versão ${n.versao}: ${n.pct}%. O Ravok fecha e abre de novo quando terminar.`,
+    abrindo: 'Instalando. O Ravok já abre de novo.',
+    erro: 'Não deu para atualizar. Confira a internet e tente de novo.',
+  }[n.fase];
+  if ($('texto-novidade').textContent !== texto) $('texto-novidade').textContent = texto;
+}
+const mostrarNovidade = n => { novidade = n; desenharNovidade(); };
+ponte.aoAtualizar(mostrarNovidade);
+ponte.versaoNova().then(n => { if (n && !novidade) mostrarNovidade(n); });
+$('atualizar').onclick = () => { $('atualizar').hidden = $('depois').hidden = true; ponte.atualizar(); };
+$('depois').onclick = () => { adiada = novidade.versao; desenharNovidade(); };
+
 let motivo = '';
 function desenhar() {
+  desenharNovidade();
   if (!rede) return;
   const lista = $('pessoas'), cor = cores(), foco = document.activeElement?.dataset?.id;
   const lugar = (p, estado, assistir) => {

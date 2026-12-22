@@ -11,5 +11,8 @@ contextBridge.exposeInMainWorld('ponte', {
   ligarSom: () => ipcRenderer.send('ligar-som'),
   desligarSom: () => ipcRenderer.send('desligar-som'),
   aoOuvir: fn => { ipcRenderer.removeAllListeners('som'); ipcRenderer.on('som', (_, b) => fn(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)))); },
+  versaoNova: () => ipcRenderer.invoke('versao-nova'),
+  atualizar: () => ipcRenderer.send('atualizar'),
+  aoAtualizar: fn => { ipcRenderer.removeAllListeners('atualizacao'); ipcRenderer.on('atualizacao', (_, e) => fn(e)); },
   escolher: id => ipcRenderer.invoke('escolher', id),
 });

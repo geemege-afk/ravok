@@ -6,7 +6,7 @@
   --c0: #ff5a5f; --c1: #ffc83d; --c2: #45cf86; --c3: #56a8ff; --c4: #ff9145; --c5: #c79bff; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; height: 100vh; overflow: hidden; background: var(--corpo); color: var(--texto); font: 450 15px/1.45 Onest, "Segoe UI", sans-serif; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: var(--corpo); color: var(--texto); font: 450 15px/1.45 Onest, "Segoe UI", sans-serif; }
 h1, h2, #pessoas strong { font-family: Dela, Onest, sans-serif; font-weight: 400; }
 h2 { font-size: 22px; margin: 0; }
 button, input { font: inherit; color: inherit; border: 0; border-radius: 5px; padding: 10px 14px; background: var(--tecla); }
@@ -24,7 +24,12 @@ button:disabled { opacity: .5; cursor: default; }
 .j0 { --cor: var(--c0); } .j1 { --cor: var(--c1); } .j2 { --cor: var(--c2); }
 .j3 { --cor: var(--c3); } .j4 { --cor: var(--c4); } .j5 { --cor: var(--c5); }
 
-#entrada { height: 100%; display: grid; grid-template-columns: minmax(430px, 1fr) 1fr; background: var(--fenda); }
+/* Versão nova: faixa dentro da janela do app, sem aviso do Windows por cima do jogo. */
+#novidade { flex: none; display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--tecla); }
+#novidade p { flex: 1; margin: 0; }
+#novidade button { padding-block: 7px; }
+
+#entrada { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(430px, 1fr) 1fr; background: var(--fenda); }
 #form-entrada { background: var(--corpo); padding: 0 clamp(32px, 6vw, 84px); display: grid; align-content: center; }
 h1 { font-size: clamp(64px, 9vw, 104px); line-height: 1; margin: 0 0 34px -4px; }
 #form-entrada label { margin-bottom: 6px; font-weight: 600; }
@@ -41,7 +46,7 @@ h1 { font-size: clamp(64px, 9vw, 104px); line-height: 1; margin: 0 0 34px -4px; 
 #marca path:nth-child(3) { fill: var(--c3); --de: 0, 3px; animation-delay: .2s; }
 @keyframes encaixar { from { transform: translate(var(--de)); opacity: 0; } }
 
-#sala { height: 100%; display: grid; grid-template-rows: 1fr auto; }
+#sala { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr auto; }
 #palco { position: relative; background: var(--fenda); display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
 #video { width: 100%; height: 100%; object-fit: contain; grid-area: 1 / 1; border: 5px solid var(--cor, transparent); }
 #palco:fullscreen #video { border: 0; }
