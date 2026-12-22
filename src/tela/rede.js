@@ -17,11 +17,10 @@ class Rede extends EventTarget {
 
   async entrar(nome, codigo) {
     this.nome = nome;
-    this.codigo = codigo.trim().toLowerCase();
-    // O servidor recebe só o resumo do código, nunca o código do grupo.
-    const resumo = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ravok:' + this.codigo));
-    this.sala = [...new Uint8Array(resumo)].map(b => b.toString(16).padStart(2, '0')).join('');
-    this.conectar();
+    this.codigo = codigo;
+    // O servidor recebe só um resumo, nunca o código do grupo.
+    this.sala = await nomeDaSala(codigo);
+    if (!this.encerrada) this.conectar();
   }
   conectar() {
     if (!this.endereco) {
@@ -50,7 +49,7 @@ class Rede extends EventTarget {
     // Dá tempo de o aviso de saída chegar antes de cortar.
     return this.internet?.fechar();
   }
-  mandar(m) { if (this.internet) this.internet.mandar(m); else if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
+  mandar(m) { if (this.internet) this.internet.mandar(m); else if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
   para(destino, dados) { this.mandar({ t: 'para', destino, dados }); }
 
   receber(m) {
@@ -87,7 +86,7 @@ class Rede extends EventTarget {
     if (d.tipo === 'oferta' && c === this.recebendo) {
       await c.pc.setRemoteDescription({ type: 'offer', sdp: d.sdp });
       const resposta = await c.pc.createAnswer();
-      await c.pc.setLocalDescription({ type: 'answer', sdp: somEstereo(resposta.sdp) });
+      await c.pc.setLocalDescription({ type: 'answer', sdp: protegerSom(somEstereo(resposta.sdp)) });
       this.para(de, { tipo: 'resposta', sessao: c.sessao, sdp: c.pc.localDescription.sdp });
       await this.soltarRotas(c);
     }
@@ -179,12 +178,12 @@ class Rede extends EventTarget {
     const h264 = formatos.filter(f => /h264/i.test(f.mimeType));
     if (h264.length) via.setCodecPreferences([...h264, ...formatos.filter(f => /rtx/i.test(f.mimeType))]);
     const som = c.pc.addTransceiver(this.midia.getAudioTracks()[0], { direction: 'sendonly', streams: [this.midia], sendEncodings: [{ maxBitrate: 192_000, priority: 'high', networkPriority: 'high' }] });
-    som.setCodecPreferences(RTCRtpReceiver.getCapabilities('audio').codecs.filter(f => /opus/i.test(f.mimeType)));
+    som.setCodecPreferences(RTCRtpReceiver.getCapabilities('audio').codecs.filter(f => /opus|red/i.test(f.mimeType)).sort((a, b) => /red/i.test(b.mimeType) - /red/i.test(a.mimeType)));
     c.pc.onconnectionstatechange = () => {
       if (c.pc.connectionState === 'failed' && this.enviando.get(de) === c) this.fecharEnvio(de);
       this.emitir('pessoas');
     };
-    await c.pc.setLocalDescription(await c.pc.createOffer());
+    await c.pc.setLocalDescription({ type: 'offer', sdp: protegerSom((await c.pc.createOffer()).sdp) });
     const ajuste = c.envio.getParameters();
     ajuste.degradationPreference = 'maintain-resolution';
     await c.envio.setParameters(ajuste);
@@ -238,6 +237,12 @@ function comecarRapido(sdp) {
 // O padrão do Chrome para som é mono e voltado para voz.
 function somEstereo(sdp) {
   return sdp.replace(/^a=fmtp:(\d+) (.*useinbandfec.*)$/gm, 'a=fmtp:$1 $2;stereo=1;sprop-stereo=1;maxaveragebitrate=192000');
+}
+
+// Pacote de som perdido é pedido de novo, como já acontece com o vídeo. Junto com o RED, que repete
+// cada trecho no pacote seguinte, evita que o som corte enquanto a imagem segue normal (testes/rede-ruim.js).
+function protegerSom(sdp) {
+  return sdp.replace(/^a=rtpmap:(\d+) (opus|red)\/48000\/2\r\n/gm, (linha, n) => sdp.includes(`a=rtcp-fb:${n} nack\r\n`) ? linha : `${linha}a=rtcp-fb:${n} nack\r\n`);
 }
 
 // Compara com a leitura anterior para dar valores por segundo.

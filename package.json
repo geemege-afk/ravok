@@ -1,7 +1,7 @@
 {
   "name": "ravok",
   "productName": "Ravok",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Compartilhamento de tela direto entre amigos",
   "main": "src/principal.js",
@@ -12,7 +12,8 @@
     "sala": "esbuild internet/sala.js --bundle --format=iife --target=chrome140 --minify --outfile=src/tela/sala-internet.js",
     "nativo": "node som/montar.js",
     "instalador": "npm run sala && npm run nativo && node montar-instalador.js",
-    "test": "node --test testes/sinal.test.js",
+    "test": "node --test testes/sinal.test.js testes/fila-som.test.js testes/codigo.test.js",
+    "test:entrada": "electron testes/entrada.js",
     "test:app": "electron testes/ponta-a-ponta.js",
     "test:internet": "electron testes/internet.js",
     "test:som": "electron testes/som.js",
@@ -32,6 +33,13 @@
   "build": {
     "appId": "br.ravok.app",
     "electronDist": "node_modules/electron/dist",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "directories": {
       "output": "instalador"
     },

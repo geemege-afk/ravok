@@ -14,9 +14,10 @@
     <input id="nome" maxlength="30" autocomplete="off" required>
     <label for="codigo">Código do grupo</label>
     <div class="linha">
-      <input id="codigo" minlength="8" maxlength="60" autocomplete="off" spellcheck="false" required>
+      <input id="codigo" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="erro-codigo" required>
       <button type="button" id="criar-codigo">Criar código</button>
     </div>
+    <p id="erro-codigo" role="alert"></p>
     <p class="dica">Mande o código só para o seu grupo. Quem tem o código entra direto.</p>
     <button class="principal" type="submit">Entrar na sala</button>
   </form>
@@ -63,6 +64,7 @@
   <p class="nota">Serviços como Netflix, Prime Video e Disney+ protegem o vídeo contra captura. Ele sai preto para quem assiste.</p>
 </dialog>
 <script src="sala-internet.js"></script>
+<script src="codigo.js"></script>
 <script src="rede.js"></script>
 <script src="tela.js"></script>
 </body>

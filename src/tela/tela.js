@@ -4,15 +4,14 @@ let rede = null;
 
 $('nome').value = localStorage.nome ?? '';
 $('codigo').value = localStorage.codigo ?? '';
-$('criar-codigo').onclick = () => {
-  const letras = 'abcdefghjkmnpqrstuvwxyz23456789';
-  const sorteio = crypto.getRandomValues(new Uint32Array(12));
-  $('codigo').value = [...sorteio].map((n, i) => (i && i % 4 === 0 ? '-' : '') + letras[n % letras.length]).join('');
-};
+$('criar-codigo').onclick = () => { $('codigo').value = sortearCodigo(); $('erro-codigo').textContent = ''; };
+$('codigo').oninput = () => { $('erro-codigo').textContent = ''; };
+const recusarCodigo = () => { $('erro-codigo').textContent = 'Esse código não vale. Use um feito pelo botão Criar código, com 12 letras e números, e mande o mesmo para o grupo.'; };
 $('form-entrada').onsubmit = e => {
   e.preventDefault();
-  const nome = $('nome').value.trim(), codigo = $('codigo').value.trim();
-  if (!nome || codigo.length < 8) return;
+  const nome = $('nome').value.trim(), codigo = lerCodigo($('codigo').value);
+  if (!codigo) { recusarCodigo(); $('codigo').focus(); }
+  if (!nome || !codigo) return;
   localStorage.nome = nome;
   localStorage.codigo = codigo;
   localStorage.entrar = 'sim';
@@ -188,4 +187,6 @@ setInterval(async () => {
     : 'Ninguém assistindo ainda';
 }, 1000);
 
-if (localStorage.entrar && localStorage.nome && localStorage.codigo) abrirSala();
+// Código salvo por uma versão antiga pode ter sido inventado. Nesse caso a pessoa troca antes de entrar.
+if (localStorage.codigo && !lerCodigo(localStorage.codigo)) recusarCodigo();
+else if (localStorage.entrar && localStorage.nome && localStorage.codigo) abrirSala();

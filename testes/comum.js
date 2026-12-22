@@ -41,7 +41,7 @@ async function fonte(titulo, largura, altura) {
 async function entrar(nome, j = criarJanela()) {
   if (j.webContents.isLoading()) await new Promise(r => j.webContents.once('did-finish-load', r));
   j.webContents.on('console-message', e => { if (['error', 'warning'].includes(e.level)) console.log(`[${nome}] ${e.message}`); });
-  await js(j, `$('nome').value='${nome}';$('codigo').value='${process.env.CODIGO || 'grupo-de-teste'}';$('form-entrada').requestSubmit();delete localStorage.entrar;`);
+  await js(j, `$('nome').value='${nome}';$('codigo').value='${process.env.CODIGO || 'abcd-efgh-jkmn'}';$('form-entrada').requestSubmit();delete localStorage.entrar;`);
   await ate(j, `(rede?.id || rede?.internet) && !$('situacao').textContent`, `${nome} entrar`);
   return j;
 }

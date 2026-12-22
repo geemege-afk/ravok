@@ -1,6 +1,6 @@
 // O mesmo app, mas com a sala de verdade pela internet. Código sorteado, para não cruzar com outra sala.
 process.env.INTERNET = '1';
-process.env.CODIGO = 'teste-' + require('node:crypto').randomUUID();
+process.env.CODIGO = require('../src/tela/codigo').sortearCodigo();
 const { rodar, entrar, compartilhar, assistir, fonte, js, ate, espera } = require('./comum');
 const ok = t => console.log('ok  ' + t);
 rodar(async p => {

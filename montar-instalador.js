@@ -12,5 +12,5 @@ const saida = path.join(__dirname, 'instalador');
 fs.rmSync(saida, { recursive: true, force: true });
 fs.mkdirSync(saida);
 fs.copyFileSync(path.join(curta, 'instalador', nome), path.join(saida, nome));
-fs.cpSync(path.join(curta, 'instalador/win-unpacked/resources'), path.join(saida, 'conferencia'), { recursive: true });
+fs.cpSync(path.join(curta, 'instalador/win-unpacked'), path.join(saida, 'conferencia'), { recursive: true });
 fs.rmSync(curta, { recursive: true, force: true });
