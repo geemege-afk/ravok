@@ -1,61 +1,94 @@
-/* Sala à noite: parede petróleo, luz de abajur na ação, vermelho de gravação em quem está ao vivo. */
-:root { --parede: #17324d; --movel: #21476a; --borda: #3c678e; --texto: #edf4f8; --suave: #b3cadb; --luz: #ffd166; --ao-vivo: #ff6b57; }
+/* Tela dividida no sofá: grafite de console e uma cor de jogador por pessoa.
+   A cor sempre diz de quem é a tela. Os botões de ação ficam em branco para não competir. */
+@font-face { font-family: Dela; src: url(fontes/dela.woff2) format("woff2"); }
+@font-face { font-family: Onest; src: url(fontes/onest.woff2) format("woff2"); font-weight: 100 900; }
+:root { color-scheme: dark; --corpo: #363841; --tecla: #4b4e5a; --fenda: #24262d; --texto: #f3f2ee; --suave: #bfc1cb; --tinta: #1f2026;
+  --c0: #ff5a5f; --c1: #ffc83d; --c2: #45cf86; --c3: #56a8ff; --c4: #ff9145; --c5: #c79bff; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; height: 100vh; overflow: hidden; background: var(--parede); color: var(--texto); font: 400 15px/1.45 Bahnschrift, "Segoe UI", sans-serif; }
-h1 { font-size: 40px; line-height: 1.05; font-weight: 600; font-stretch: 80%; margin: 0 0 8px; }
-h2 { font-size: 21px; font-weight: 600; margin: 0; }
-button, input { font: inherit; color: inherit; border-radius: 6px; border: 1px solid var(--borda); padding: 9px 14px; background: var(--movel); }
-input { background: #10263b; width: 100%; min-width: 0; }
-button { cursor: pointer; white-space: nowrap; }
-button:hover { border-color: var(--suave); }
+body { margin: 0; height: 100vh; overflow: hidden; background: var(--corpo); color: var(--texto); font: 450 15px/1.45 Onest, "Segoe UI", sans-serif; }
+h1, h2, #pessoas strong { font-family: Dela, Onest, sans-serif; font-weight: 400; }
+h2 { font-size: 22px; margin: 0; }
+button, input { font: inherit; color: inherit; border: 0; border-radius: 5px; padding: 10px 14px; background: var(--tecla); }
+input { background: var(--fenda); width: 100%; min-width: 0; padding: 12px 14px; }
+button { cursor: pointer; white-space: nowrap; font-weight: 550; }
+button:hover { background: #5b5e6c; }
+button:active { transform: translateY(1px); }
 button:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 3px solid var(--luz); outline-offset: 2px; }
-.principal { background: var(--luz); border-color: var(--luz); color: #1d2b38; font-weight: 600; padding: 12px 16px; }
-.discreto { background: none; border-color: transparent; color: var(--suave); padding: 6px 8px; font-size: 13px; }
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+.principal { background: var(--texto); color: var(--tinta); font-weight: 700; }
+.principal:hover { background: #fff; }
+.discreto { background: none; color: var(--suave); padding: 4px 2px; font-size: 13px; }
+.discreto:hover { background: none; color: var(--texto); text-decoration: underline; }
 .linha { display: flex; gap: 8px; }
+.j0 { --cor: var(--c0); } .j1 { --cor: var(--c1); } .j2 { --cor: var(--c2); }
+.j3 { --cor: var(--c3); } .j4 { --cor: var(--c4); } .j5 { --cor: var(--c5); }
 
-#entrada { height: 100%; display: grid; align-items: center; padding: 0 clamp(40px, 12vw, 180px); }
-#form-entrada { width: 400px; display: grid; }
-#form-entrada p { margin: 0 0 26px; color: var(--suave); }
-#form-entrada label { margin-bottom: 5px; }
-#form-entrada > input { margin-bottom: 16px; }
-#form-entrada .principal { margin-top: 24px; }
+#entrada { height: 100%; display: grid; grid-template-columns: minmax(430px, 1fr) 1fr; background: var(--fenda); }
+#form-entrada { background: var(--corpo); padding: 0 clamp(32px, 6vw, 84px); display: grid; align-content: center; }
+h1 { font-size: clamp(64px, 9vw, 104px); line-height: 1; margin: 0 0 34px -4px; }
+#form-entrada label { margin-bottom: 6px; font-weight: 600; }
+#form-entrada > input { margin-bottom: 18px; }
+.dica { margin: 10px 0 0; color: var(--suave); font-size: 14px; }
+#form-entrada .principal { margin-top: 22px; padding: 14px; font-size: 16px; }
+/* A marca é a própria tela dividida: um bloco por jogador. Eles se encaixam uma vez, ao abrir. */
+#marca { place-self: center; width: min(76%, 78vh); }
+#marca path { animation: encaixar .55s cubic-bezier(.2, .9, .25, 1) both; }
+#marca path:nth-child(1) { fill: var(--c0); --de: 0, -3px; }
+#marca path:nth-child(2) { fill: var(--c1); --de: 3px, 0; animation-delay: .1s; }
+#marca path:nth-child(3) { fill: var(--c3); --de: 0, 3px; animation-delay: .2s; }
+@keyframes encaixar { from { transform: translate(var(--de)); opacity: 0; } }
 
-#sala { height: 100%; display: grid; grid-template-columns: 232px 1fr; }
-aside { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-#pessoas { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
-#pessoas li { padding: 6px 4px; color: var(--suave); overflow-wrap: anywhere; }
-/* Cada pessoa ao vivo vira uma telinha acesa na estante. */
-#pessoas button { width: 100%; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; white-space: normal; color: var(--texto);
-  background: #2f618e; border: 3px solid #0d2033; border-bottom-width: 9px; border-radius: 9px; padding: 10px 12px; }
-#pessoas button strong { font-size: 19px; line-height: 1.15; font-weight: 600; }
-#pessoas button:hover { background: #3a73a6; }
-#pessoas button[aria-pressed=true] { border-color: var(--luz); }
-.vivo::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ao-vivo); margin-right: 7px; }
-#situacao { margin: 0; color: var(--luz); font-size: 13px; }
-#situacao:empty { display: none; }
-.rodape { justify-content: space-between; }
-
-#palco { position: relative; background: #0a1826; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
-#video { width: 100%; height: 100%; object-fit: contain; grid-area: 1 / 1; }
-#aviso { grid-area: 1 / 1; max-width: 42ch; padding: 20px; text-align: center; font-size: 19px; color: var(--suave); }
+#sala { height: 100%; display: grid; grid-template-rows: 1fr auto; }
+#palco { position: relative; background: var(--fenda); display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+#video { width: 100%; height: 100%; object-fit: contain; grid-area: 1 / 1; border: 5px solid var(--cor, transparent); }
+#palco:fullscreen #video { border: 0; }
+#aviso { grid-area: 1 / 1; max-width: 34ch; padding: 20px; margin: 0; text-align: center; font-size: 20px; color: var(--suave); text-wrap: balance; }
 #aviso:empty { display: none; }
-#controles { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #0a1826e0; transition: opacity .15s; }
+
+#minha { grid-area: 1 / 1; margin: 0; width: 100%; height: 100%; min-height: 0; display: grid; grid-template-rows: 1fr auto; border: 5px solid var(--cor); }
+#previa { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+#minha figcaption { background: var(--cor); color: var(--tinta); font-weight: 650; padding: 5px 12px 2px; }
+#minha.canto { position: absolute; right: 16px; bottom: 74px; width: 272px; height: auto; border-width: 4px; background: var(--fenda); }
+#minha.canto #previa { height: auto; aspect-ratio: 16 / 9; }
+#minha.canto figcaption { font-size: 12px; padding: 3px 8px 0; }
+#palco:fullscreen #minha { display: none; }
+
+#controles { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #24262df0; transition: opacity .15s; }
 #palco.parado #controles { opacity: 0; }
 #palco.parado { cursor: none; }
-#medidas { flex: 1; font-variant-numeric: tabular-nums; }
-.volume, .som { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 14px; }
-.volume input { width: 110px; accent-color: var(--luz); }
-.som { margin-bottom: 14px; }
-.som input { accent-color: var(--luz); width: 17px; height: 17px; }
-#envio { position: absolute; top: 12px; right: 12px; background: #0a1826e0; border-radius: 6px; padding: 8px 12px; font-variant-numeric: tabular-nums; white-space: pre-line; font-size: 13px; }
+#medidas { flex: 1; }
+#medidas, #envio { font-variant-numeric: tabular-nums; }
+#envio { position: absolute; top: 16px; right: 16px; background: #24262df0; border-radius: 5px; padding: 8px 12px; white-space: pre-line; font-size: 13px; }
+.volume, .som { display: flex; align-items: center; gap: 9px; color: var(--suave); font-size: 14px; }
+.volume input { width: 110px; padding: 0; accent-color: var(--texto); }
 
-dialog { width: min(860px, 92vw); max-height: 86vh; background: var(--parede); color: inherit; border: 1px solid var(--borda); border-radius: 10px; padding: 18px; }
-dialog::backdrop { background: #06111cc0; }
+footer { display: flex; justify-content: space-between; align-items: stretch; gap: 20px; padding: 12px 14px; }
+#pessoas { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; min-width: 0; overflow-x: auto; }
+/* Apagado: só a faixa da cor. Ao vivo: o lugar inteiro acende. */
+#pessoas li { flex: 0 0 auto; width: 158px; background: var(--tecla); border-top: 6px solid var(--cor); border-radius: 5px; overflow: hidden; }
+#pessoas .lugar { width: 100%; height: 100%; min-height: 70px; padding: 9px 12px; display: grid; align-content: space-between; text-align: left; background: none; border-radius: 0; color: inherit; }
+#pessoas strong { font-size: 16px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pessoas span { font-size: 13px; color: var(--suave); white-space: normal; }
+#pessoas .vivo { background: var(--cor); color: var(--tinta); }
+#pessoas .vivo span { color: inherit; font-weight: 650; }
+#pessoas button.vivo:hover { background: color-mix(in srgb, var(--cor), white 22%); }
+#pessoas button.lugar:focus-visible { outline-color: var(--tinta); outline-offset: -5px; }
+#pessoas [aria-pressed=true] { box-shadow: inset 0 0 0 4px var(--texto); }
+#acoes { flex: none; display: grid; align-content: space-between; justify-items: end; gap: 6px; }
+#situacao { margin: 0; max-width: 44ch; font-size: 13px; text-align: right; color: var(--c1); }
+#situacao:empty { display: none; }
+#acoes .discreto { margin-left: 12px; }
+
+dialog { width: min(900px, 92vw); max-height: 88vh; background: var(--corpo); color: inherit; border: 0; border-radius: 8px; padding: 22px; }
+dialog::backdrop { background: #15161ad0; }
 .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-#fontes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-#fontes button { padding: 8px; display: grid; gap: 6px; text-align: left; }
-#fontes img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #0a1826; }
+.som { margin-bottom: 16px; }
+.som input { accent-color: var(--texto); width: 18px; height: 18px; }
+#fontes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+#fontes button { padding: 8px; display: grid; gap: 7px; text-align: left; }
+#fontes img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--fenda); }
 #fontes span { overflow: hidden; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.nota { margin: 16px 0 0; color: var(--suave); font-size: 13px; max-width: 75ch; }
+@media (max-width: 960px) { #pessoas li { width: 128px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,5 +1,7 @@
 # Ravok
 
+![Ravok](marca/assinatura.png)
+
 App para Windows que compartilha a tela em até 1080p60, com som, direto entre os PCs.
 
 ## Usar

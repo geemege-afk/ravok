@@ -137,6 +137,10 @@ fn main() -> Res<()> { unsafe {
     let fila = Direct3D11CaptureFramePool::CreateFreeThreaded(&winrt, formato, 3, tam)?;
     let sessao = fila.CreateCaptureSession(&item)?;
     let _ = sessao.SetIsBorderRequired(false);
+    // O padrão do Windows é um quadro a cada 16,7 ms, o que em 144 Hz vira um a cada três: 48 fps.
+    // Windows antigo não tem este ajuste e segue com o padrão.
+    let intervalo = sessao.SetMinUpdateInterval(windows::Foundation::TimeSpan { Duration: 10_000 }); // 1 ms
+    eprintln!("intervalo livre: {}", intervalo.is_ok());
     let (fechou, aviso) = channel();
     item.Closed(&windows::Foundation::TypedEventHandler::new(move |_, _| { let _ = fechou.send(()); Ok(()) }))?;
 

@@ -119,7 +119,7 @@ ipcMain.handle('ligar-video', async e => {
 
 function criarJanela() {
   const janela = new BrowserWindow({
-    width: 1180, height: 740, minWidth: 820, minHeight: 540, backgroundColor: '#17324d', autoHideMenuBar: true, show: app.isPackaged || !process.env.TDG_OCULTO,
+    width: 1180, height: 760, minWidth: 860, minHeight: 560, backgroundColor: '#363841', icon: path.join(__dirname, 'ravok.ico'), autoHideMenuBar: true, show: app.isPackaged || !process.env.TDG_OCULTO,
     webPreferences: { preload: path.join(__dirname, 'ponte.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
   });
   janela.removeMenu();

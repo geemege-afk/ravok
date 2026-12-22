@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; media-src blob: mediastream:; connect-src ws://127.0.0.1:* ws://localhost:* wss:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; media-src blob: mediastream:; connect-src ws://127.0.0.1:* ws://localhost:* wss:">
 <title>Ravok</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -10,7 +10,6 @@
 <main id="entrada">
   <form id="form-entrada">
     <h1>Ravok</h1>
-    <p>Todos que usarem o mesmo código entram na mesma sala.</p>
     <label for="nome">Seu nome</label>
     <input id="nome" maxlength="30" autocomplete="off" required>
     <label for="codigo">Código do grupo</label>
@@ -18,38 +17,50 @@
       <input id="codigo" minlength="8" maxlength="60" autocomplete="off" spellcheck="false" required>
       <button type="button" id="criar-codigo">Criar código</button>
     </div>
+    <p class="dica">Mande o código só para o seu grupo. Quem tem o código entra direto.</p>
     <button class="principal" type="submit">Entrar na sala</button>
   </form>
+  <svg id="marca" viewBox="2 2 12 12" aria-hidden="true"><path d="M2 2h5v12H2z"/><path d="M8 2h3a3 3 0 0 1 0 6H8z"/><path d="M8 9h1a5 5 0 0 1 5 5H8z"/></svg>
 </main>
 
 <main id="sala" hidden>
-  <aside>
-    <ul id="pessoas" aria-label="Pessoas na sala"></ul>
-    <p id="situacao" role="status"></p>
-    <button id="compartilhar" class="principal">Compartilhar tela</button>
-    <button id="parar" hidden>Parar de compartilhar</button>
-    <div class="linha rodape">
-      <button id="copiar" class="discreto">Copiar código</button>
-      <button id="sair" class="discreto">Sair da sala</button>
-    </div>
-  </aside>
   <section id="palco">
     <video id="video" autoplay playsinline hidden></video>
+    <figure id="minha" hidden>
+      <canvas id="previa" width="1280" height="720" role="img" aria-label="Prévia da sua transmissão"></canvas>
+      <figcaption>Sua tela, do jeito que sai daqui</figcaption>
+    </figure>
     <p id="aviso" role="status"></p>
+    <div id="envio" hidden></div>
     <div id="controles" hidden>
       <span id="medidas"></span>
       <label class="volume">Volume <input id="volume" type="range" min="0" max="100"></label>
       <button id="cheia">Tela cheia</button>
       <button id="fechar">Parar de assistir</button>
     </div>
-    <div id="envio" hidden></div>
   </section>
+  <footer>
+    <ul id="pessoas" aria-label="Pessoas na sala"></ul>
+    <div id="acoes">
+      <p id="situacao" role="status"></p>
+      <div class="linha">
+        <button id="ver-minha" hidden></button>
+        <button id="parar" hidden>Parar de compartilhar</button>
+        <button id="compartilhar" class="principal">Compartilhar tela</button>
+      </div>
+      <div class="linha">
+        <button id="copiar" class="discreto">Copiar código</button>
+        <button id="sair" class="discreto">Sair da sala</button>
+      </div>
+    </div>
+  </footer>
 </main>
 
 <dialog id="seletor" aria-labelledby="titulo-seletor">
   <div class="topo"><h2 id="titulo-seletor">O que você quer mostrar?</h2><button id="cancelar">Cancelar</button></div>
   <label class="som"><input id="com-som" type="checkbox"> Enviar o som também. A voz do Discord não vai junto.</label>
   <div id="fontes"></div>
+  <p class="nota">Serviços como Netflix, Prime Video e Disney+ protegem o vídeo contra captura. Ele sai preto para quem assiste.</p>
 </dialog>
 <script src="sala-internet.js"></script>
 <script src="rede.js"></script>

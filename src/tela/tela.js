@@ -41,41 +41,88 @@ function abrirSala() {
   desenhar();
 }
 
+// Cada pessoa ganha uma cor de jogador. Sai do nome e da lista da sala, então todos veem as mesmas cores.
+function cores() {
+  const usadas = new Set(), mapa = new Map();
+  const todos = [{ id: 'eu', nome: rede.nome }, ...rede.pessoas.values()].sort((a, b) => a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0);
+  for (const p of todos) {
+    let c = [...p.nome].reduce((n, l) => (n * 31 + l.codePointAt(0)) >>> 0, 7) % 6;
+    for (let i = 0; i < 6 && usadas.has(c); i++) c = (c + 1) % 6;
+    usadas.add(c);
+    mapa.set(p.id, 'j' + c);
+  }
+  return mapa;
+}
+
 let motivo = '';
 function desenhar() {
-  const lista = $('pessoas');
-  const foco = document.activeElement?.dataset?.id;
+  if (!rede) return;
+  const lista = $('pessoas'), cor = cores(), foco = document.activeElement?.dataset?.id;
+  const lugar = (p, estado, assistir) => {
+    const li = document.createElement('li'), dentro = document.createElement(assistir ? 'button' : 'div'), nome = document.createElement('strong'), linha = document.createElement('span');
+    li.className = cor.get(p.id);
+    dentro.className = p.aoVivo ? 'lugar vivo' : 'lugar';
+    nome.textContent = nome.title = p.nome;
+    linha.textContent = estado;
+    dentro.append(nome, linha);
+    if (assistir) {
+      dentro.dataset.id = p.id;
+      dentro.setAttribute('aria-pressed', rede.recebendo?.de === p.id);
+      dentro.onclick = assistir;
+    }
+    li.append(dentro);
+    lista.append(li);
+    if (foco === p.id) dentro.focus();
+  };
   lista.replaceChildren();
-  const eu = document.createElement('li');
-  eu.textContent = `${rede.nome} (você)`;
-  if (rede.midia) eu.className = 'vivo';
-  lista.append(eu);
+  lugar({ id: 'eu', nome: rede.nome, aoVivo: !!rede.midia }, rede.midia ? 'Você, ao vivo' : 'Você');
   const pessoas = [...rede.pessoas.values()].sort((a, b) => b.aoVivo - a.aoVivo || a.nome.localeCompare(b.nome));
   for (const p of pessoas) {
-    const li = document.createElement('li');
-    if (p.aoVivo) {
-      const b = document.createElement('button'), nome = document.createElement('strong'), estado = document.createElement('span');
-      const assistindo = rede.recebendo?.de === p.id;
-      nome.textContent = p.nome;
-      estado.textContent = assistindo ? 'Assistindo' : 'Ao vivo';
-      estado.className = 'vivo';
-      b.dataset.id = p.id;
-      b.setAttribute('aria-pressed', assistindo);
-      b.append(nome, estado);
-      b.onclick = () => { if (rede.recebendo?.de !== p.id) { motivo = ''; rede.assistir(p.id); } };
-      li.append(b);
-    } else li.textContent = p.nome;
-    lista.append(li);
-    if (foco === p.id) li.firstChild.focus?.();
+    if (p.aoVivo) lugar(p, rede.recebendo?.de === p.id ? 'Assistindo' : 'Ao vivo, clique para ver', () => { if (rede.recebendo?.de !== p.id) { motivo = ''; rede.assistir(p.id); } });
+    else lugar(p, 'Na sala');
   }
   $('compartilhar').textContent = rede.midia ? 'Trocar de tela' : 'Compartilhar tela';
-  $('parar').hidden = !rede.midia;
-  $('envio').hidden = !rede.midia;
+  $('parar').hidden = $('envio').hidden = $('ver-minha').hidden = !rede.midia;
+  const querVer = localStorage.previa !== 'nao';
+  $('ver-minha').textContent = querVer ? 'Esconder minha tela' : 'Ver minha tela';
+  $('minha').hidden = !rede.midia || !querVer;
+  $('minha').className = `${cor.get('eu')} ${rede.recebendo ? 'canto' : ''}`;
+  $('video').className = cor.get(rede.recebendo?.de) ?? '';
+  mostrarPrevia($('minha').hidden ? null : rede.midia);
   if (!$('video').hidden) return;
   $('aviso').textContent = rede.recebendo ? `Conectando com ${rede.pessoas.get(rede.recebendo.de)?.nome}`
-    : motivo || (pessoas.some(p => p.aoVivo) ? 'Escolha ao lado quem você quer assistir.'
+    : !$('minha').hidden ? ''
+    : motivo || (pessoas.some(p => p.aoVivo) ? 'Clique em quem está ao vivo para assistir.'
       : rede.midia ? 'Sua tela está no ar.' : 'Ninguém está compartilhando. Clique em Compartilhar tela para começar.');
 }
+
+// A prévia mostra os mesmos quadros que saem para os outros, a 15 por segundo para não pesar no jogo.
+const espelho = document.createElement('video');
+espelho.muted = true;
+let previaDe = null;
+function mostrarPrevia(midia) {
+  if (previaDe === midia) return;
+  previaDe = midia;
+  const tela = $('previa'), g = tela.getContext('2d', { alpha: false });
+  g.fillStyle = '#24262d';
+  g.fillRect(0, 0, tela.width, tela.height);
+  espelho.srcObject = midia && new MediaStream(midia.getVideoTracks());
+  if (!midia) return;
+  espelho.play().catch(() => {});
+  let ultimo = 0;
+  const pintar = agora => {
+    if (previaDe !== midia) return;
+    if (agora - ultimo > 60 && espelho.videoWidth) {
+      ultimo = agora;
+      const alto = Math.round(tela.width * espelho.videoHeight / espelho.videoWidth);
+      if (tela.height !== alto) tela.height = alto;
+      g.drawImage(espelho, 0, 0, tela.width, tela.height);
+    }
+    espelho.requestVideoFrameCallback(pintar);
+  };
+  espelho.requestVideoFrameCallback(pintar);
+}
+$('ver-minha').onclick = () => { localStorage.previa = localStorage.previa === 'nao' ? 'sim' : 'nao'; desenhar(); };
 
 $('compartilhar').onclick = async () => {
   $('compartilhar').disabled = true;
@@ -100,6 +147,7 @@ $('compartilhar').onclick = async () => {
   } finally { $('compartilhar').disabled = false; }
 };
 $('cancelar').onclick = () => $('seletor').close();
+$('seletor').onclose = () => $('fontes').replaceChildren(); // miniaturas velhas não ficam guardadas
 $('parar').onclick = () => rede.pararDeCompartilhar();
 $('fechar').onclick = () => { motivo = ''; rede.pararDeAssistir(); };
 $('cheia').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('palco').requestFullscreen();
@@ -128,7 +176,8 @@ $('palco').onmousemove = () => {
 };
 
 const n1 = n => n.toFixed(1).replace('.', ',');
-const texto = m => `${m.largura ?? 0}×${m.altura ?? 0}, ${Math.round(m.fps)} fps, ${n1(m.mbps)} Mbps`;
+// Com a tela parada quase nada é enviado, e "14 fps, 0,0 Mbps" parecia defeito.
+const texto = m => `${m.largura ?? 0}×${m.altura ?? 0}, ` + (m.fps < 20 && m.mbps < 0.3 ? 'imagem parada' : `${Math.round(m.fps)} fps, ${n1(m.mbps)} Mbps`);
 setInterval(async () => {
   if (!rede) return;
   const r = rede, chegada = await r.medirChegada(), envios = await r.medirEnvio();

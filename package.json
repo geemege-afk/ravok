@@ -1,7 +1,7 @@
 {
   "name": "ravok",
   "productName": "Ravok",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Compartilhamento de tela direto entre amigos",
   "main": "src/principal.js",
@@ -17,6 +17,7 @@
     "test:internet": "electron testes/internet.js",
     "test:som": "electron testes/som.js",
     "test:partidas": "electron testes/partidas.js",
+    "marca": "electron marca/gerar.js",
     "medir": "electron testes/medir.js",
     "postinstall": "install-electron"
   },
@@ -43,7 +44,8 @@
       "som/*.exe"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "src/ravok.ico"
     },
     "nsis": {
       "oneClick": true,
