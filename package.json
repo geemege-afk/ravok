@@ -1,0 +1,60 @@
+{
+  "name": "ravok",
+  "productName": "Ravok",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compartilhamento de tela direto entre amigos",
+  "main": "src/principal.js",
+  "scripts": {
+    "sinal": "node sinal/servidor.js",
+    "start": "electron .",
+    "dois": "node abrir-dois.js",
+    "sala": "esbuild internet/sala.js --bundle --format=iife --target=chrome140 --minify --outfile=src/tela/sala-internet.js",
+    "nativo": "node som/montar.js",
+    "instalador": "npm run sala && npm run nativo && node montar-instalador.js",
+    "test": "node --test testes/sinal.test.js",
+    "test:app": "electron testes/ponta-a-ponta.js",
+    "test:internet": "electron testes/internet.js",
+    "test:som": "electron testes/som.js",
+    "test:partidas": "electron testes/partidas.js",
+    "medir": "electron testes/medir.js",
+    "postinstall": "install-electron"
+  },
+  "author": "Ravok",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "trystero": "^0.27.0",
+    "ws": "^8.23.4"
+  },
+  "build": {
+    "appId": "br.ravok.app",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "instalador"
+    },
+    "files": [
+      "src/**/*",
+      "som/*.exe",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "som/*.exe"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Instalar-Ravok.exe",
+      "shortcutName": "Ravok",
+      "language": "1046"
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "retransmissores": [
+    "wss://nostr.overmind.lol", "wss://relay.ditto.pub", "wss://soloco.nl", "wss://relay.primal.net",
+    "wss://relay.snort.social", "wss://nostr.liberty.fans", "wss://relay.nostrhub.fr", "wss://relay.fundstr.me"
+  ]
+}

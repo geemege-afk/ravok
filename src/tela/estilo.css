@@ -1,0 +1,61 @@
+/* Sala à noite: parede petróleo, luz de abajur na ação, vermelho de gravação em quem está ao vivo. */
+:root { --parede: #17324d; --movel: #21476a; --borda: #3c678e; --texto: #edf4f8; --suave: #b3cadb; --luz: #ffd166; --ao-vivo: #ff6b57; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; overflow: hidden; background: var(--parede); color: var(--texto); font: 400 15px/1.45 Bahnschrift, "Segoe UI", sans-serif; }
+h1 { font-size: 40px; line-height: 1.05; font-weight: 600; font-stretch: 80%; margin: 0 0 8px; }
+h2 { font-size: 21px; font-weight: 600; margin: 0; }
+button, input { font: inherit; color: inherit; border-radius: 6px; border: 1px solid var(--borda); padding: 9px 14px; background: var(--movel); }
+input { background: #10263b; width: 100%; min-width: 0; }
+button { cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--suave); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--luz); outline-offset: 2px; }
+.principal { background: var(--luz); border-color: var(--luz); color: #1d2b38; font-weight: 600; padding: 12px 16px; }
+.discreto { background: none; border-color: transparent; color: var(--suave); padding: 6px 8px; font-size: 13px; }
+.linha { display: flex; gap: 8px; }
+
+#entrada { height: 100%; display: grid; align-items: center; padding: 0 clamp(40px, 12vw, 180px); }
+#form-entrada { width: 400px; display: grid; }
+#form-entrada p { margin: 0 0 26px; color: var(--suave); }
+#form-entrada label { margin-bottom: 5px; }
+#form-entrada > input { margin-bottom: 16px; }
+#form-entrada .principal { margin-top: 24px; }
+
+#sala { height: 100%; display: grid; grid-template-columns: 232px 1fr; }
+aside { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+#pessoas { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+#pessoas li { padding: 6px 4px; color: var(--suave); overflow-wrap: anywhere; }
+/* Cada pessoa ao vivo vira uma telinha acesa na estante. */
+#pessoas button { width: 100%; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; white-space: normal; color: var(--texto);
+  background: #2f618e; border: 3px solid #0d2033; border-bottom-width: 9px; border-radius: 9px; padding: 10px 12px; }
+#pessoas button strong { font-size: 19px; line-height: 1.15; font-weight: 600; }
+#pessoas button:hover { background: #3a73a6; }
+#pessoas button[aria-pressed=true] { border-color: var(--luz); }
+.vivo::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ao-vivo); margin-right: 7px; }
+#situacao { margin: 0; color: var(--luz); font-size: 13px; }
+#situacao:empty { display: none; }
+.rodape { justify-content: space-between; }
+
+#palco { position: relative; background: #0a1826; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+#video { width: 100%; height: 100%; object-fit: contain; grid-area: 1 / 1; }
+#aviso { grid-area: 1 / 1; max-width: 42ch; padding: 20px; text-align: center; font-size: 19px; color: var(--suave); }
+#aviso:empty { display: none; }
+#controles { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #0a1826e0; transition: opacity .15s; }
+#palco.parado #controles { opacity: 0; }
+#palco.parado { cursor: none; }
+#medidas { flex: 1; font-variant-numeric: tabular-nums; }
+.volume, .som { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 14px; }
+.volume input { width: 110px; accent-color: var(--luz); }
+.som { margin-bottom: 14px; }
+.som input { accent-color: var(--luz); width: 17px; height: 17px; }
+#envio { position: absolute; top: 12px; right: 12px; background: #0a1826e0; border-radius: 6px; padding: 8px 12px; font-variant-numeric: tabular-nums; white-space: pre-line; font-size: 13px; }
+
+dialog { width: min(860px, 92vw); max-height: 86vh; background: var(--parede); color: inherit; border: 1px solid var(--borda); border-radius: 10px; padding: 18px; }
+dialog::backdrop { background: #06111cc0; }
+.topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+#fontes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+#fontes button { padding: 8px; display: grid; gap: 6px; text-align: left; }
+#fontes img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #0a1826; }
+#fontes span { overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

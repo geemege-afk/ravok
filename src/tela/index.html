@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; media-src blob: mediastream:; connect-src ws://127.0.0.1:* ws://localhost:* wss:">
+<title>Ravok</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="entrada">
+  <form id="form-entrada">
+    <h1>Ravok</h1>
+    <p>Todos que usarem o mesmo código entram na mesma sala.</p>
+    <label for="nome">Seu nome</label>
+    <input id="nome" maxlength="30" autocomplete="off" required>
+    <label for="codigo">Código do grupo</label>
+    <div class="linha">
+      <input id="codigo" minlength="8" maxlength="60" autocomplete="off" spellcheck="false" required>
+      <button type="button" id="criar-codigo">Criar código</button>
+    </div>
+    <button class="principal" type="submit">Entrar na sala</button>
+  </form>
+</main>
+
+<main id="sala" hidden>
+  <aside>
+    <ul id="pessoas" aria-label="Pessoas na sala"></ul>
+    <p id="situacao" role="status"></p>
+    <button id="compartilhar" class="principal">Compartilhar tela</button>
+    <button id="parar" hidden>Parar de compartilhar</button>
+    <div class="linha rodape">
+      <button id="copiar" class="discreto">Copiar código</button>
+      <button id="sair" class="discreto">Sair da sala</button>
+    </div>
+  </aside>
+  <section id="palco">
+    <video id="video" autoplay playsinline hidden></video>
+    <p id="aviso" role="status"></p>
+    <div id="controles" hidden>
+      <span id="medidas"></span>
+      <label class="volume">Volume <input id="volume" type="range" min="0" max="100"></label>
+      <button id="cheia">Tela cheia</button>
+      <button id="fechar">Parar de assistir</button>
+    </div>
+    <div id="envio" hidden></div>
+  </section>
+</main>
+
+<dialog id="seletor" aria-labelledby="titulo-seletor">
+  <div class="topo"><h2 id="titulo-seletor">O que você quer mostrar?</h2><button id="cancelar">Cancelar</button></div>
+  <label class="som"><input id="com-som" type="checkbox"> Enviar o som também. A voz do Discord não vai junto.</label>
+  <div id="fontes"></div>
+</dialog>
+<script src="sala-internet.js"></script>
+<script src="rede.js"></script>
+<script src="tela.js"></script>
+</body>
+</html>
